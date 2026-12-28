@@ -33,3 +33,9 @@
 ## 致谢与许可
 
 感谢原项目 [浅水虾的 ShrimpReel](https://github.com/qianshuixia/shrimpreel)，本项目遵循 [MIT 许可](LICENSE)。
+
+## 联系腹肌哥
+
+腹肌哥wx：jiangztaoo
+
+<img src="docs/media/wechat-jiangztaoo.jpg" alt="腹肌哥微信二维码" width="300">
