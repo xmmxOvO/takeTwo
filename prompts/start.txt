@@ -1,12 +1,9 @@
-请你帮我在当前电脑上把 AI 视频工具站教学项目（https://github.com/xmmxOvO/shrimpreel）跑起来。硬性要求：全程只允许在本地 mock 模式下启动和自检，禁止修改任何付费配置，禁止在已有真人密钥或非 mock 环境下启动服务或发起任何调用，禁止发起线上扣费或部署操作，也不要在输出里打印任何密钥内容。请独立按以下步骤执行并逐步汇报结果：
-1. 先检查当前工作目录：
-   - 如果当前是空目录：先检查本机是否安装了 Git（git clone 仅在已装 Git 时可用）；已安装则把 https://github.com/xmmxOvO/shrimpreel 克隆到当前目录；如果本机没装 Git，请暂停并提示我从网页点 Code → Download ZIP 下载解压后，重新打开直接包含 package.json 的项目根目录。
-   - 如果当前目录已经是这个教学仓库（直接包含该项目的 package.json）：不要再次克隆，避免目录套娃。
-   - 如果当前目录已经有其它项目文件：绝对不要覆盖或删除现有文件，请在合适位置新建一个独立文件夹（例如 shrimpreel-demo）再拉取并进入该目录操作。
-2. 兼容我的操作系统（macOS 或 Windows；Windows PowerShell 若遇到 npm 脚本策略拦截请改用 npm.cmd），先检查 Node.js 版本（建议 Node 24 LTS），再依次执行：
-   npm ci
-   npm run setup
-   （先不要启动 npm run dev，完成第 3 步的本机 mock 安全检查后再启动）
-3. 首次运行 npm run setup 时，请向我确认它已自动生成本地随机 SESSION_SECRET、迁移本地 D1 数据库并写入本地 R2 示例素材，且这一步不需要注册 Cloudflare。接着必须在启动前检查本机 mock 环境：核对根目录 .dev.vars 和当前终端环境变量，确认当前是 mock 模式（VIDEO_PROVIDER 未配置或为 mock），且不存在非 mock 配置或已填入的真人 LYROUTER_API_KEY；一旦发现非 mock 环境或已有真人密钥，立刻停止并告诉我，切勿继续启动或触发任何调用，也不要输出密钥原文或覆盖原有 SESSION_SECRET。
-4. 确认本机处于安全 mock 环境后再启动 npm run dev，不要关闭这个正在运行的终端，并告诉我终端实际打印的本地访问地址；同时确认监听端口是否为 3000（后续 npm run verify:local 和本地桥接都要求 3000 端口，若 3000 被占用请先提示我释放）。
-5. 确认开发站已在 mock 模式下稳定运行于 http://localhost:3000 后，另外开一个新终端执行 npm run verify:local，把完整校验结果和本地访问地址汇报给我。
+请你亲自动手完成整个建站和验证过程，不要只给我代码、命令或操作步骤让我自己做。
+
+1. 获取模板：在当前空文件夹拉取 https://github.com/xmmxOvO/shrimpreel 。如果无法使用 git，请自行下载 https://github.com/xmmxOvO/shrimpreel/archive/refs/heads/main.zip ，解压后定位到 package.json 所在目录。如果当前目录已经有这套模板就直接复用，绝不要覆盖任何其他无关项目。
+2. 准备环境并启动：自动准备隔离的运行环境（Node 24 与 npm），依次执行 npm ci 和 npm run setup。确认当前仅为本地 mock 模拟模式、不存在任何真实密钥后，启动 npm run dev 并保持服务在 3000 端口运行，不要误杀电脑上其他无关进程。
+3. 自动验收：另开一个独立进程执行 npm run verify:local。过程中只要出错，请你自行排查并修复，直到终端明确输出 Local mock verification passed。
+4. 交付给我：验收通过后，帮我打开本地预览网页，同时打开 samples 里两张样图所在的文件夹，并简短汇报你实测通过的结果。
+5. 安全边界：如果你运行在云端环境，只给我提供私密预览地址，严禁把开发服务暴露到公网；严禁私自部署、触发真实扣费，也严禁读取或泄露任何真实密钥。
+
+目标网站说明：这是一个英文演示网站，包含登录、站内积分、单人（Solo）与双人（Duo）两种模式、生成后下载与历史记录；双人模式按开场左右位置对应两位完整角色，当前本地模拟模式会返回静音机器人示例视频，不做真人替换。
