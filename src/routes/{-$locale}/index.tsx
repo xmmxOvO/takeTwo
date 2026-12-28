@@ -10,6 +10,7 @@ import {
   Sparkles,
   Maximize,
   Pause,
+  Volume2,
   VolumeX,
   ArrowUpRight,
 } from "lucide-react";
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 function Player({ seconds, solo }: { seconds: number; solo: boolean }) {
   const clip = solo ? "solo" : "lobby";
   const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(false);
   const [playing, play] = useState(false);
   const [time, seek] = useState(0);
   const toggle = () => {
@@ -49,9 +51,10 @@ function Player({ seconds, solo }: { seconds: number; solo: boolean }) {
     <div className="screen">
       <video
         ref={ref}
-        src={"/media/templates/" + clip + "-" + seconds + ".mp4?v=takeTwo2"}
-        poster={"/" + clip + ".jpg?v=takeTwo2"}
-        muted
+        src={"/media/templates/" + clip + "-" + seconds + ".mp4?v=takeTwoSound1"}
+        poster={"/" + clip + ".jpg?v=takeTwoSound1"}
+        muted={muted}
+        onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
         playsInline
         preload="metadata"
         onClick={toggle}
@@ -89,7 +92,12 @@ function Player({ seconds, solo }: { seconds: number; solo: boolean }) {
           onChange={(e) => (ref.current!.currentTime = Number(e.target.value))}
         />
         <span>0:{String(seconds).padStart(2, "0")}</span>
-        <VolumeX />
+        <button
+          aria-label={muted ? "Unmute" : "Mute"}
+          onClick={() => { if (ref.current) ref.current.muted = !ref.current.muted; }}
+        >
+          {muted ? <VolumeX /> : <Volume2 />}
+        </button>
         <button
           aria-label="Fullscreen"
           onClick={() => ref.current?.requestFullscreen()}
@@ -533,8 +541,8 @@ function Studio() {
                               : "The video service could not finish this take. ") +
                       "Your credits have been returned."
                     : config?.demoVideo
-                      ? "Demo mode · Results use the silent template without replacing the cast."
-                      : "Silent preview · Audio requires a licensed track."}
+                      ? "Demo mode · Plays the original clip with sound."
+                      : "Press play to hear the soundtrack."}
             </p>
           </section>
         </div>

@@ -312,7 +312,11 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
 
   const outputKey = `outputs/${generation.user_id}/${generation.id}.mp4`
   const now = nowIso()
-  const musicFile = findStyle(generation.template_id)?.music?.[generation.duration_id]
+  // 模拟任务已带原声。万相只生成画面，按档位取模板 MP4 的 AAC 轨。
+  const outputStyle = findStyle(generation.template_id)
+  const soundtrack = provider.id === 'lyrouter' ? outputStyle?.sources[generation.duration_id] : undefined
+  const musicFile = outputStyle?.music?.[generation.duration_id] ?? soundtrack
+  let audioReady = !soundtrack
   const xmpFields = site.aiMetadata.enabled
     ? {
         generationId: generation.id,
@@ -370,7 +374,11 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
   }
 
   if (buffered) {
-    if (musicFile) buffered = (await muxStyleMusicBytes(env.MEDIA, buffered, musicFile, generation.id)).bytes
+    if (musicFile) {
+      const mix = await muxStyleMusicBytes(env.MEDIA, buffered, musicFile, generation.id)
+      buffered = mix.bytes
+      if (mix.result === 'mixed') audioReady = true
+    }
     const ppConfig = buffered.byteLength <= MAX_BUFFERED_OUTPUT_BYTES ? resolvePostprocessConfig(env) : null
     if (ppConfig) {
       const xmpBox = xmpFields ? buildXmpBox(buildXmpPacket(xmpFields)) : undefined
@@ -400,7 +408,7 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
     buffered = null
   }
 
-  // 先存静音版，合流失败仍能交付。只将视频发给配置的私有 FFmpeg 服务。
+  // 超出内存合流限制时，可交给配置好的私有 FFmpeg 服务。
   if (env.LICENSED_MUX_URL?.startsWith('https://') && env.LICENSED_MUX_TOKEN) {
     try {
       const silent = await env.MEDIA.get(outputKey)
@@ -412,10 +420,19 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
       const length = Number(muxed.headers.get('Content-Length'))
       if (!muxed.ok || !muxed.body || !(length>0 && length<=MAX_OUTPUT_BYTES) || muxed.headers.get('Content-Type')!=='video/mp4') throw new Error()
       await env.MEDIA.put(outputKey,muxed.body,{httpMetadata:{contentType:VIDEO_CONTENT_TYPE}})
+      audioReady = true
       needsStreamingXmp = !!xmpFields
     } catch {
-      console.warn('Audio unavailable, keeping silent MP4',generation.id)
+      console.warn('External audio mux failed',generation.id)
     }
+  }
+
+  // 不把静音结果当作带声成片交付。
+  if (!audioReady) {
+    if (await failGeneration(env, generation.id, 'audio_mux_failed', 'Could not attach the template audio')) {
+      await env.MEDIA.delete(outputKey)
+    }
+    return
   }
 
   // 审核服务不可用时抛错，队列重试（不判失败）；不通过则删掉成片、失败退积分

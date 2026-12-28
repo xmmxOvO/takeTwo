@@ -101,3 +101,19 @@ describe('addStyleMusic', () => {
     expect(direct.bytes === bigBytes).toBe(true)
   })
 })
+
+describe('TakeTwo 原声音轨', () => {
+  for (const mode of ['lobby', 'solo']) {
+    for (const seconds of [4, 15]) {
+      it(mode + ' ' + seconds + 's 模板及合流后的 MP4 都有 AAC', async () => {
+        const file = mode + '-' + seconds + '.mp4'
+        const bytes = new Uint8Array(readFileSync('seed/templates/' + file))
+        expect(await audioCodec(bytes)).toBe('aac')
+        const r2 = fakeBucket({ ['templates/' + file]: bytes })
+        const out = await muxStyleMusicBytes(r2.bucket, video, file, 'test')
+        expect(out.result).toBe('mixed')
+        expect(await audioCodec(out.bytes)).toBe('aac')
+      })
+    }
+  }
+})
