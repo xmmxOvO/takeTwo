@@ -419,3 +419,11 @@
     transform: rotate(360deg);
   }
 }
+[data-skin=classic] {
+ --font-display-family:'DM Sans Variable',sans-serif;
+ --logo-bg:#ff7139;--logo-fg:#111;--accent:#e65a21;--accent-text:#a63809;--accent-2:#ff8e58;
+ --btn-primary-bg:#ff7139;--btn-primary-fg:#111;--glow:transparent
+}
+[data-skin=classic][data-theme=dark] {
+ --bg:#101010;--card:#1b1b1b;--line:#323232;--bg-soft:#222;--accent:#ff7139;--accent-text:#ff8755;--accent-fg:#111
+}

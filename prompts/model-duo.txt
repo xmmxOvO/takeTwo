@@ -1,0 +1,7 @@
+Use 视频1 as the scene, camera and performance-timing reference.
+Replace BOTH original subjects completely: replace the subject who starts on the viewer's left with the main subject from 图1, and replace the subject who starts on the viewer's right with the main subject from 图2.
+Each image subject may be a person, an animal, or another character. Use the entire subject from its image, not just its face. Do not leave either original subject's face or body in the result.
+Keep each replacement's species, identity, body shape, colors, textures and distinctive features consistent with its own image. Use clothing or accessories only when present in that image. Do not turn an animal into a human or give it the original subject's face, hair or clothing.
+Track each original role throughout turns and occlusions; do not reassign identity by current screen position. Transfer each role's actions to its replacement in a way suited to that subject's anatomy.
+Preserve the orange studio, hanging microphone, two-subject framing, camera position and performance timing.
+No extra subjects, captions, scene changes, generated sound or music.

@@ -1,5 +1,11 @@
 // 可选 secret：没写进 .dev.vars 时 `npm run cf:types` 不会生成它们，这里补上类型
 interface Env {
+  WAN_LOCAL_BRIDGE?: string
+  PUBLIC_MEDIA_URL?: string
+  LYROUTER_API_KEY?: string
+  WAN_CENTS_PER_SECOND?: string
+  LICENSED_MUX_URL?: string
+  LICENSED_MUX_TOKEN?: string
   TURNSTILE_SECRET_KEY?: string
   OPENAI_API_KEY?: string
   YIR_API_KEY?: string

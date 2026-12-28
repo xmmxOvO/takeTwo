@@ -7,7 +7,7 @@ import { join } from 'node:path'
 const bucket = readFileSync('wrangler.jsonc', 'utf8').match(/"bucket_name":\s*"([^"]+)"/)?.[1]
 if (!bucket) throw new Error('wrangler.jsonc 中找不到 r2_buckets[].bucket_name')
 
-const wrangler = (args) => execFileSync('npx', ['wrangler', ...args], { stdio: 'inherit', shell: process.platform === 'win32' })
+const wrangler = (args) => execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', ...args], { stdio: 'inherit' })
 
 wrangler(['d1', 'migrations', 'apply', 'DB', '--local'])
 

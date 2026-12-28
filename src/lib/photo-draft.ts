@@ -4,6 +4,7 @@
 export type PhotoDraft = {
   // 允许只保存风格/时长偏好或只传了第二张照片的草稿，跨登录不丢上下文
   file?: Blob
+  size?: import("#/config/duet").Size
   name?: string
   type?: string
   // 双人风格的第二张照片；旧草稿没有这三项

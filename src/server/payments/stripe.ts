@@ -34,7 +34,7 @@ export function stripeClient(env: Env) {
     params?: Json,
     options: { idempotencyKey?: string; notFound?: 'null' } = {},
   ): Promise<Json | null> {
-    if (!apiKey) throw new ApiError(503, 'payment_not_configured', 'STRIPE_SECRET_KEY missing')
+    if (!apiKey?.startsWith('sk_test_') || (env.STRIPE_ENVIRONMENT || 'test') !== 'test') throw new ApiError(503, 'payment_not_configured', 'STRIPE_SECRET_KEY missing')
     const query = method === 'GET' && params ? `?${formEncode(params)}` : ''
     const response = await fetch(`${STRIPE_API}${path}${query}`, {
       method,

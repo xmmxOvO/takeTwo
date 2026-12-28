@@ -92,6 +92,7 @@ export interface GenerationRow {
   status: 'queued' | 'processing' | 'succeeded' | 'failed'
   provider: string
   provider_request_id: string | null
+  client_request_id?: string | null
   provider_meta: string | null
   output_r2_key: string | null
   error_code: string | null

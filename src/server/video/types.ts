@@ -24,11 +24,11 @@ export type VideoStatus =
   // next：多步任务进入下一步，jobs.ts 把它写回 provider_request_id / provider_meta，之后轮询新的服务商任务
   | { state: 'pending'; next?: VideoSubmitResult }
   // costCents：服务商返回了已结算的实际费用时带上，否则用 costCents() 估算
-  | { state: 'completed'; output: { url: string } | { r2Key: string }; costCents?: number }
+  | { state: 'completed'; output: { url: string } | { r2Key: string }; usageSeconds?: number; costCents?: number }
   | { state: 'failed'; code: string; message: string; retryable?: boolean }
 
 export interface VideoProvider {
-  id: 'fal' | 'yir' | 'nanoapi' | 'mock'
+  id: 'lyrouter' | 'fal' | 'yir' | 'nanoapi' | 'mock'
   submit(input: VideoSubmitInput): Promise<VideoSubmitResult>
   status(requestId: string, meta: Record<string, unknown>): Promise<VideoStatus>
   // 出一条成片的估算成本（美分），出片后写入 generations.provider_cost_cents

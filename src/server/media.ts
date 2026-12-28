@@ -15,10 +15,10 @@ function signingSecret(env: Env) {
 
 // 给视频 provider 拉取用户上传图片用的短期签名 URL：/media/uploads/<uploadId>?exp=&sig=
 // issuedAtMs 固定时 URL 也固定：同一任务重新提交时请求体不变（yir 的幂等键按请求体识别）
-export async function signedUploadUrl(env: Env, uploadId: string, issuedAtMs = Date.now(), ttlSeconds = 2 * 3600) {
+export async function signedUploadUrl(env: Env, uploadId: string, issuedAtMs = Date.now(), ttlSeconds = 2 * 3600, origin = env.PUBLIC_MEDIA_URL || env.SITE_URL) {
   const exp = Math.floor(issuedAtMs / 1000) + ttlSeconds
   const sig = base64Url(await hmacSha256(signingSecret(env), `upload:${uploadId}:${exp}`))
-  return `${env.SITE_URL.replace(/\/$/, '')}/media/uploads/${uploadId}?exp=${exp}&sig=${sig}`
+  return `${origin.replace(/\/$/, '')}/media/uploads/${uploadId}?exp=${exp}&sig=${sig}`
 }
 
 export async function verifyUploadSignature(env: Env, uploadId: string, exp: string | null, sig: string | null) {

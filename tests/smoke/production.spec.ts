@@ -88,6 +88,7 @@ test('开发与 mock 入口全部关闭：同源 POST 也是 404，页面也打�
     '/api/dev/sweep',
     '/api/dev/takedown-reminders',
     '/api/dev/dead-letter',
+    '/api/dev/check-images',
     '/api/dev/mock-finish',
     '/api/dev/reconcile-sweep',
     '/api/dev/health-check',

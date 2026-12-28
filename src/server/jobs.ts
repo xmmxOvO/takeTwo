@@ -1,4 +1,5 @@
 import { findStyle, findStyleDuration, site } from '#/config/site'
+import { headersForWan } from './video/lyrouter'
 import { jobToken, signedUploadUrl, templateSourceUrl } from './media'
 import { expireStatements, generationRefundStatements } from './credits'
 import { notifyGenerationFinished } from './notifications'
@@ -52,10 +53,10 @@ export function assertSafeOutputUrl(rawUrl: string, env: Env) {
   return parsed.toString()
 }
 
-async function fetchSafeOutput(env: Env, url: string): Promise<Response> {
+export async function fetchSafeOutput(env: Env, url: string, wan = false): Promise<Response> {
   let currentUrl = assertSafeOutputUrl(url, env)
   for (let hop = 0; hop <= MAX_OUTPUT_REDIRECTS; hop++) {
-    const response = await fetch(currentUrl, { redirect: 'manual', signal: AbortSignal.timeout(OUTPUT_DOWNLOAD_TIMEOUT_MS) })
+    const response = await fetch(currentUrl, { headers: wan && hop === 0 && currentUrl.startsWith('https://api.lyrouter.com/v1/videos/') ? headersForWan(env) : undefined, redirect: 'manual', signal: AbortSignal.timeout(OUTPUT_DOWNLOAD_TIMEOUT_MS) })
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get('location')
       await response.body?.cancel()
@@ -142,7 +143,7 @@ export async function storeOutputFromUrl(
   await env.MEDIA.put(key, bytes, { httpMetadata })
   return true
 }
-const POLL_DELAY_SECONDS: Record<string, number> = { mock: 2, fal: 20, yir: 20, nanoapi: 30 }
+const POLL_DELAY_SECONDS: Record<string, number> = { lyrouter: 10, mock: 2, fal: 20, yir: 20, nanoapi: 30 }
 
 export async function enqueueJob(env: Env, message: VideoJobMessage, delaySeconds = 0) {
   await env.VIDEO_QUEUE.send(message, delaySeconds > 0 ? { delaySeconds } : undefined)
@@ -154,7 +155,7 @@ export async function handleQueueBatch(batch: MessageBatch<VideoJobMessage>, env
       await handleVideoJob(env, message.body)
       message.ack()
     } catch (error) {
-      console.error('video job failed, will retry', message.body, error)
+      console.error('video job failed, will retry', message.body)
       message.retry({ delaySeconds: Math.min(300, 10 * 2 ** message.attempts) })
     }
   }
@@ -176,6 +177,8 @@ export async function handleDeadLetterBatch(batch: MessageBatch<VideoJobMessage>
 }
 
 export async function handleDeadLetter(env: Env, message: VideoJobMessage) {
+  const held = await env.DB.prepare("SELECT id FROM generations WHERE id=? AND provider='lyrouter' AND status='processing'").bind(message.generationId).first()
+  if (held) return false
   const failed = await failGeneration(env, message.generationId, 'dead_letter', `Queue message (${message.kind}) exhausted its retries`)
   // 无论本次还是前次死信重试，只要任务已处于 failed，均确保 R2 上可能已写入的未登记孤儿成片被删除（删除抛错则由 DLQ 重试）
   const row = await env.DB.prepare('SELECT user_id, status FROM generations WHERE id = ?')
@@ -234,7 +237,7 @@ async function submitGeneration(env: Env, generation: GenerationRow) {
       style,
       durationSeconds: generation.duration_seconds,
       imageUrls: await Promise.all(
-        [upload, ...(secondUpload ? [secondUpload] : [])].map((u) => signedUploadUrl(env, u.id, Date.parse(generation.created_at))),
+        [upload, ...(secondUpload ? [secondUpload] : [])].map((u) => signedUploadUrl(env, u.id, Number(baseMeta.signedAt) || Date.parse(generation.created_at),7200,typeof baseMeta.imageOrigin==='string'?baseMeta.imageOrigin:undefined)),
       ),
       sourceVideoUrl: templateSourceUrl(env, sourceFile),
       sourceVideoKey: `templates/${sourceFile}`,
@@ -252,6 +255,10 @@ async function submitGeneration(env: Env, generation: GenerationRow) {
   } catch (error) {
     if (error instanceof VideoProviderError && !error.retryable) {
       await failGeneration(env, generation.id, error.code, error.message)
+      return
+    }
+    if (provider.id === 'lyrouter') {
+      await env.DB.prepare("UPDATE generations SET error_code='submission_unknown' WHERE id=? AND provider_request_id IS NULL").bind(generation.id).run()
       return
     }
     // 可重试：放回 queued，让队列重投时重新抢占
@@ -277,7 +284,8 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
   }
 
   if (status.state === 'pending') {
-    if (minutesSince(generation.created_at) > JOB_TIMEOUT_MINUTES) {
+    if (provider.id === 'lyrouter') await env.DB.prepare("UPDATE generations SET updated_at=? WHERE id=? AND status='processing'").bind(nowIso(),generation.id).run()
+    if (provider.id !== 'lyrouter' && minutesSince(generation.created_at) > JOB_TIMEOUT_MINUTES) {
       await failGeneration(env, generation.id, 'timeout', 'Generation timed out')
       return
     }
@@ -320,7 +328,9 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
   let needsStreamingXmp = false
   let buffered: Uint8Array | null = null
   if ('url' in status.output) {
-    const response = await fetchSafeOutput(env, status.output.url)
+    if (provider.id === 'lyrouter') await env.DB.prepare("UPDATE generations SET error_code='saving',updated_at=? WHERE id=? AND status='processing'").bind(nowIso(),generation.id).run()
+    const response = await fetchSafeOutput(env, status.output.url, provider.id === 'lyrouter')
+    if (status.usageSeconds) await env.DB.prepare("UPDATE generations SET provider_meta=json_set(provider_meta,'$.usageSeconds',?) WHERE id=?").bind(status.usageSeconds,generation.id).run()
     const header = response.headers.get('content-length')
     const declared = header === null ? NaN : Number(header)
     if (Number.isSafeInteger(declared) && declared > MAX_BUFFERED_OUTPUT_BYTES) {
@@ -390,6 +400,24 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
     buffered = null
   }
 
+  // 先存静音版，合流失败仍能交付。只将视频发给配置的私有 FFmpeg 服务。
+  if (env.LICENSED_MUX_URL?.startsWith('https://') && env.LICENSED_MUX_TOKEN) {
+    try {
+      const silent = await env.MEDIA.get(outputKey)
+      if (!silent) throw new Error()
+      const muxed = await fetch(env.LICENSED_MUX_URL.replace(/\/$/,'')+'/'+generation.duration_seconds,{
+        method:'POST',redirect:'manual',signal:AbortSignal.timeout(60000),body:silent.body,
+        headers:{Authorization:'Bearer '+env.LICENSED_MUX_TOKEN,'Content-Type':'video/mp4'}
+      })
+      const length = Number(muxed.headers.get('Content-Length'))
+      if (!muxed.ok || !muxed.body || !(length>0 && length<=MAX_OUTPUT_BYTES) || muxed.headers.get('Content-Type')!=='video/mp4') throw new Error()
+      await env.MEDIA.put(outputKey,muxed.body,{httpMetadata:{contentType:VIDEO_CONTENT_TYPE}})
+      needsStreamingXmp = !!xmpFields
+    } catch {
+      console.warn('Audio unavailable, keeping silent MP4',generation.id)
+    }
+  }
+
   // 审核服务不可用时抛错，队列重试（不判失败）；不通过则删掉成片、失败退积分
   const verdict = await moderateOutput(env, generation, outputKey)
   if (!verdict.allowed) {
@@ -400,9 +428,9 @@ async function pollGeneration(env: Env, generation: GenerationRow) {
   if (needsStreamingXmp && xmpFields) {
     await tagOutputWithXmp(env.MEDIA, outputKey, xmpFields)
   }
-  const costCents = status.costCents ?? provider.costCents(generation.duration_seconds, generation.template_id)
+  const costCents = status.costCents ?? (provider.id === 'lyrouter' ? null : provider.costCents(generation.duration_seconds, generation.template_id))
   const saved = await env.DB.prepare(
-    `UPDATE generations SET status = 'succeeded', output_r2_key = ?, provider_cost_cents = ?, completed_at = ?, updated_at = ?
+    `UPDATE generations SET status = 'succeeded', error_code=NULL, output_r2_key = ?, provider_cost_cents = ?, completed_at = ?, updated_at = ?
      WHERE id = ? AND status = 'processing'`,
   )
     .bind(outputKey, costCents, now, now, generation.id)
@@ -474,6 +502,11 @@ export async function runScheduledMaintenance(env: Env) {
       .all<GenerationRow>()
 
     for (const generation of stuck.results) {
+      if (generation.provider === 'lyrouter' && generation.status === 'processing') {
+        if (generation.provider_request_id) await enqueueJob(env,{kind:'poll',generationId:generation.id})
+        else await db.prepare("UPDATE generations SET error_code='submission_unknown' WHERE id=? AND provider_request_id IS NULL").bind(generation.id).run()
+        continue
+      }
       if (generation.created_at < timeoutBefore) {
         await failGeneration(env, generation.id, 'timeout', 'Generation timed out')
       } else if (generation.status === 'queued') {

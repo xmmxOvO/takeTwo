@@ -28,6 +28,7 @@ function readBalance(provider: string, amount: unknown, currency: unknown): Bala
 export async function queryVideoBalance(env: Env): Promise<BalanceQuery> {
   const id = activeVideoProviderId(env)
   if (id === 'mock') return { status: 'mock' }
+  if (id === 'lyrouter') return { status: 'unreadable' }
   if (id === 'fal') {
     const key = cleanSecret(env.FAL_KEY)
     if (!key) return { status: 'no_key', keyName: 'FAL_KEY' }

@@ -58,6 +58,7 @@ export type PublicUser = {
 
 export type ClientConfig = {
   googleClientId: string | null
+  demoVideo?: boolean
   devLogin: boolean
   paymentProvider: string
   turnstileSiteKey: string | null
@@ -68,6 +69,9 @@ export type ClientConfig = {
 export type Generation = {
   id: string
   templateId: string
+  clientRequestId?: string
+  saving?: boolean
+  review?: boolean
   durationId: string
   durationSeconds: number
   creditsCost: number

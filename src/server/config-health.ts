@@ -49,7 +49,7 @@ const PAYMENT_SECRETS: Record<string, string[]> = {
   dodo: ['DODO_API_KEY', 'DODO_WEBHOOK_SECRET'],
   stripe: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
 }
-const VIDEO_SECRETS: Record<string, string[]> = { fal: ['FAL_KEY'], yir: ['YIR_API_KEY'], nanoapi: ['NANOAPI_API_KEY'] }
+const VIDEO_SECRETS: Record<string, string[]> = { lyrouter: ['LYROUTER_API_KEY'], fal: ['FAL_KEY'], yir: ['YIR_API_KEY'], nanoapi: ['NANOAPI_API_KEY'] }
 const MODERATION_SECRETS: Record<string, string[]> = { openai: ['OPENAI_API_KEY'], none: [] }
 const PLACEHOLDER_HOSTS = /(^|\.)(example\.(com|org|net)|localhost)$|^127\.|SUBDOMAIN/i
 
@@ -150,11 +150,11 @@ export function checkConfig(input: ConfigInput): ConfigIssue[] {
 
   const video = vars('VIDEO_PROVIDER')
   if (video === 'mock') error('VIDEO_PROVIDER', 'VIDEO_PROVIDER=mock：生产环境提交生成会返回 503')
-  else if (!VIDEO_SECRETS[video]) error('VIDEO_PROVIDER', `未知的 VIDEO_PROVIDER=${video || '(空)'}，可选 fal、yir、nanoapi`)
+  else if (!VIDEO_SECRETS[video]) error('VIDEO_PROVIDER', `未知的 VIDEO_PROVIDER=${video || '(空)'}，本站使用 lyrouter`)
   else requireSecrets(VIDEO_SECRETS[video], `${video} 视频生成`)
   for (const p of new Set(input.styleProviders ?? [])) {
     if (p === video) continue
-    if (!VIDEO_SECRETS[p]) error('styleProviders', `风格指定了未知的视频服务商 ${p || '(空)'}，可选 fal、yir、nanoapi`)
+    if (!VIDEO_SECRETS[p]) error('styleProviders', `风格指定了未知的视频服务商 ${p || '(空)'}，本站使用 lyrouter`)
     else requireSecrets(VIDEO_SECRETS[p], `${p} 视频生成（风格指定）`)
   }
 

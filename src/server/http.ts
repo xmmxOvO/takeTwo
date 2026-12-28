@@ -89,6 +89,9 @@ export function publicGeneration(g: GenerationRow) {
   return {
     id: g.id,
     templateId: g.template_id,
+    clientRequestId: g.client_request_id,
+    saving: g.status==='processing' && g.error_code==='saving',
+    review: g.error_code === 'submission_unknown',
     durationId: g.duration_id,
     durationSeconds: g.duration_seconds,
     creditsCost: g.credits_cost,

@@ -5,5 +5,6 @@ export function videoModelName(provider: string) {
   if (provider === 'fal') return site.video.falModel
   if (provider === 'yir') return site.video.yir.model
   if (provider === 'nanoapi') return site.video.nanoapi.model
+  if (provider === 'lyrouter') return 'qwen/wan3.0-video'
   return provider
 }

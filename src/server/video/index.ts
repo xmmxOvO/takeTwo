@@ -1,3 +1,4 @@
+import { createWan } from './lyrouter'
 import type { Style } from '#/config/site'
 import { ApiError, isProduction } from '../util'
 import { createFalProvider } from './fal'
@@ -26,9 +27,8 @@ function createMockProvider(): VideoProvider {
 }
 
 export function activeVideoProviderId(env: Env): VideoProvider['id'] {
-  if (env.VIDEO_PROVIDER === 'fal') return 'fal'
-  if (env.VIDEO_PROVIDER === 'yir') return 'yir'
-  if (env.VIDEO_PROVIDER === 'nanoapi') return 'nanoapi'
+  if (env.VIDEO_PROVIDER === 'lyrouter') return 'lyrouter'
+  if (env.VIDEO_PROVIDER === 'fal' || env.VIDEO_PROVIDER === 'yir' || env.VIDEO_PROVIDER === 'nanoapi') return env.VIDEO_PROVIDER
   if (env.VIDEO_PROVIDER === 'mock' && !isProduction(env)) return 'mock'
   throw new ApiError(503, 'video_not_configured', `Unsupported VIDEO_PROVIDER: ${env.VIDEO_PROVIDER}`)
 }
@@ -41,6 +41,7 @@ export function videoProviderIdForStyle(env: Env, style: Style): VideoProvider['
 }
 
 export function getVideoProvider(env: Env, id: string = activeVideoProviderId(env)): VideoProvider {
+  if (id === 'lyrouter') return createWan(env)
   if (id === 'fal') return createFalProvider(env)
   if (id === 'yir') return createYirProvider(env)
   if (id === 'nanoapi') return createNanoapiProvider(env)

@@ -3,7 +3,7 @@ import { findPlan } from '#/config/site'
 import { ledgerStatements } from './credits'
 import { emailConfig, retryEmail } from './email'
 import { audit, pageParams, publicGeneration, readJson, requireAdmin } from './http'
-import { failGeneration } from './jobs'
+import { enqueueJob, failGeneration } from './jobs'
 import { serveR2Object } from './media'
 import { assertProviderRefundAllowed, localRefundKey, refundOrder } from './orders'
 import { notifyOrderPaid, notifyTakedownResolved } from './notifications'
@@ -436,6 +436,24 @@ adminRoutes.get('/generations/:id/video', async (c) => {
   const row = await c.env.DB.prepare('SELECT output_r2_key FROM generations WHERE id = ?').bind(c.req.param('id')).first<{ output_r2_key: string | null }>()
   if (!row?.output_r2_key) throw new ApiError(404, 'not_ready')
   return serveR2Object(c.env.MEDIA, row.output_r2_key, c.req.raw, { cacheControl: 'private, no-store' })
+})
+
+// 提交回包丢失时，只绑定经人工核对的上游任务，绝不重新生成。
+adminRoutes.post('/generations/:id/recover', async (c) => {
+  const admin = requireAdmin(c)
+  const id = c.req.param('id')
+  const {requestId} = await readJson<{requestId:string}>(c)
+  if (typeof requestId !== 'string' || !/^[a-zA-Z0-9_-]{1,180}$/.test(requestId)) throw new ApiError(400,'invalid_id')
+  const result = await c.env.DB.prepare(`
+    UPDATE generations SET provider_request_id=?,error_code=NULL,started_at=?,updated_at=?
+    WHERE id=? AND status='processing' AND provider='lyrouter' AND error_code='submission_unknown'
+      AND provider_request_id IS NULL AND NOT EXISTS
+      (SELECT 1 FROM generations WHERE provider='lyrouter' AND provider_request_id=?)`)
+    .bind(requestId,nowIso(),nowIso(),id,requestId).run()
+  if (!result.meta.changes) throw new ApiError(409,'not_recoverable')
+  await audit(c.env,admin,'generation.recover','generation',id)
+  await enqueueJob(c.env,{kind:'poll',generationId:id})
+  return c.json({ok:true})
 })
 
 adminRoutes.post('/generations/:id/fail', async (c) => {

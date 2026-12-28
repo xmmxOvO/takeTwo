@@ -8,7 +8,7 @@ export type ThemeName = (typeof THEMES)[number]
 
 // 访客未手动切换过亮/暗模式时的默认行为：system 跟随系统偏好，light/dark 固定首屏默认模式
 export const THEME_DEFAULT_MODE: Record<ThemeName, 'system' | 'light' | 'dark'> = {
-  classic: 'system',
+  classic: 'dark',
   acid: 'system',
   holiday: 'dark',
 }

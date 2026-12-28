@@ -15,9 +15,11 @@ import { clawbackStatements, expireStatements, ledgerStatements } from './credit
 import { consentText } from './consent'
 import { CSP_REPORT_PATH, summarizeCspReports } from './csp'
 import { exchangeGoogleCode, googleAuthRedirect, googleClientId, googleOAuthConfig, verifyGoogleIdToken } from './google'
+import { rates, type Size } from '#/config/duet'
 import { publicGeneration, publicOrder, rateLimit, readJson, readTextBounded, requireUser, pageParams } from './http'
 import { enqueueJob, failGeneration, handleDeadLetter, handleVideoJob } from './jobs'
 import { handoffRoutes } from './handoff'
+import { verifyWanImages } from './video/wan-images'
 import { jobToken, readImageFile, readUploadForm, serveR2Object, verifyUploadSignature } from './media'
 import { getModerationProvider } from './moderation'
 import { processPaymentEvent } from './orders'
@@ -138,6 +140,7 @@ app.get('/api/me', async (c) => {
     config: {
       googleClientId: clientId,
       devLogin: !isProduction(c.env),
+      demoVideo: c.env.VIDEO_PROVIDER === "mock",
       paymentProvider: settings.paymentProvider || c.env.PAYMENT_PROVIDER,
       turnstileSiteKey: turnstileSiteKey(c.env),
       notice: publicNotice(settings),
@@ -288,7 +291,7 @@ app.post('/api/generations', async (c) => {
   const settings = await getSettings(c.env)
   assertOpen(settings, user)
   await rateLimit(c.env.GENERATE_LIMITER, user.id)
-  const body = await readJson<{ uploadId: string; uploadIds: unknown; durationId: string; styleId?: string; mockOutcome: string; locale: string; consent: unknown; clientRequestId?: string }>(c)
+  const body = await readJson<{ uploadId: string; uploadIds: unknown; size?: Size; durationId: string; styleId?: string; mockOutcome: string; locale: string; consent: unknown; clientRequestId?: string }>(c)
   const rawReqId = typeof body.clientRequestId === 'string' ? body.clientRequestId.trim() : ''
   const clientRequestId = rawReqId && /^[\w-]{8,64}$/.test(rawReqId) ? rawReqId : null
   if (clientRequestId) {
@@ -333,7 +336,15 @@ app.post('/api/generations', async (c) => {
 
   const providerId = videoProviderIdForStyle(c.env, style)
   const mockOutcome = providerId === 'mock' && (body.mockOutcome === 'fail' || body.mockOutcome === 'hang' || body.mockOutcome === 'output_reject') ? body.mockOutcome : null
-  const meta = mockOutcome ? JSON.stringify({ mockOutcome }) : null
+  const size = body.size === undefined ? '720P' : body.size
+  if (typeof size !== 'string' || !Object.hasOwn(rates,size)) throw new ApiError(400,'invalid_size')
+  if (providerId === 'lyrouter' && !c.env.LYROUTER_API_KEY) throw new ApiError(503,'video_not_configured')
+  const cost = duration.seconds * rates[size]
+  if (providerId === 'lyrouter' && user.credits < cost) throw new ApiError(402,'insufficient_credits')
+  // 预检通过才预扣。固定这次成功访问的域名，避免排队期间切换。
+  const signedAt = Date.now()
+  const imageOrigin = providerId === 'lyrouter' ? await verifyWanImages(c.env,uploads,signedAt) : undefined
+  const meta = JSON.stringify({size, mockOutcome, imageOrigin, signedAt, budgetSeconds:duration.seconds*stylePhotoCount(style)})
   const id = createId('gen')
   const now = nowIso()
   const consent = await consentText(body.locale)
@@ -345,10 +356,10 @@ app.post('/api/generations', async (c) => {
            second_upload_id, status, provider, provider_meta, client_request_id, created_at, updated_at, consent_at, consent_text)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(id, user.id, style.id, duration.id, duration.seconds, duration.credits, upload.id, secondUpload?.id ?? null, providerId, meta, clientRequestId, now, now, now, consent),
+        .bind(id, user.id, style.id, duration.id, duration.seconds, cost, upload.id, secondUpload?.id ?? null, providerId, meta, clientRequestId, now, now, now, consent),
       ...ledgerStatements(db, {
         userId: user.id,
-        delta: -duration.credits,
+        delta: -cost,
         reason: 'generation',
         refId: id,
         idempotencyKey: `generation:${id}`,
@@ -1033,6 +1044,17 @@ app.post('/api/dev/dead-letter', async (c) => {
 })
 
 // 本地 e2e：让当前用户一个 hang 的 mock 任务出片，并同时跑 polls 次轮询（模拟 fal webhook 与定时轮询撞在一起）
+app.post('/api/dev/check-images', async (c) => {
+  if (!isLocalDevRequest(c)) return c.notFound()
+  const user = requireUser(c)
+  const {ids} = await readJson<{ids:string[]}>(c)
+  if (!Array.isArray(ids) || ids.length !== 2 || ids.some(id=>typeof id!=='string')) throw new ApiError(400,'invalid_upload')
+  const uploads = await Promise.all(ids.map(id=>c.env.DB.prepare('SELECT * FROM uploads WHERE id=? AND user_id=? AND expired_at IS NULL').bind(id,user.id).first<UploadRow>()))
+  if (!uploads[0] || !uploads[1]) throw new ApiError(400,'invalid_upload')
+  const origin=await verifyWanImages(c.env,[uploads[0],uploads[1]])
+  return c.json({origin})
+})
+
 app.post('/api/dev/mock-finish', async (c) => {
   if (!isLocalDevRequest(c)) throw new ApiError(404, 'not_found')
   const user = requireUser(c)

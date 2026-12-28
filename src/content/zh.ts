@@ -12,7 +12,8 @@ export function zh(s: S): Content {
   const subs = s.subscriptionsEnabled && s.plans.length > 0
   const b = s.brandName
   const styles: Record<StyleId, StyleCopy> = {
-    'neon-shuffle-v1': { name: k, tagline: '逐拍还原原版舞步。' },
+    'solo-v1': { name: 'Solo', tagline: 'One photo, one performer.' },
+    'lobby-v1': { name: k, tagline: '逐拍还原原版舞步。' },
   }
   const { uploadDays, outputDays } = s.retention
   const photoRetention = uploadDays > 0 ? `在上传 ${uploadDays} 天后自动删除` : '保留到你主动删除为止'
@@ -579,6 +580,7 @@ export function zh(s: S): Content {
       photo_bad_ratio: `这张照片太窄或太扁，视频模型处理不了。请换一张长边不超过短边 ${s.upload.maxRatio} 倍的照片（普通自拍、半身照都可以；长截图请先裁一下）。`,
       length_required: '浏览器上传文件的方式不受支持，请换个浏览器重试。',
       unsupported_file_type: '请上传 JPG、PNG 或 WebP 图片。',
+      wan_image_unavailable: '无法通过 HTTPS 读取两张图片，未提交生成，未扣积分，请重试。',
       invalid_upload: '请重新上传照片。',
       invalid_style: '这个舞蹈风格暂不可用，请换一个。',
       queue_unavailable: '生成队列繁忙，积分已退回，请重试。',

@@ -41,14 +41,15 @@ export function en(s: S) {
   const uploadMb = Math.round(s.upload.maxBytes / 1024 / 1024)
   // 每种风格的展示名和一句话介绍；site.styles 加风格时这里补一项（缺了 typecheck 报错），zh.ts 同
   const styles: Record<StyleId, StyleCopy> = {
-    'neon-shuffle-v1': { name: k, tagline: 'The original routine, beat for beat.' },
+    'solo-v1': { name: 'Solo', tagline: 'One photo, one performer.' },
+    'lobby-v1': { name: k, tagline: 'The original routine, beat for beat.' },
   }
   return {
     styles,
     meta: {
       // 首页 title 不加品牌后缀：品牌通常已含关键词，控制在 60 字符内（seo:check 会校验）
-      homeTitle: `${k} AI Video Generator from One Photo`,
-      homeDescription: `Upload one photo and get your own ${k} video in minutes. Same choreography, same framing, starring you. ${subs ? 'Buy credits once or subscribe monthly.' : 'Pay per video with credits that never expire.'}`,
+      homeTitle: `${k} AI Duet Video Generator | TakeTwo`,
+      homeDescription: `Upload two images and get your own ${k} video in minutes. Same choreography, same framing, starring you. ${subs ? 'Buy credits once or subscribe monthly.' : 'Pay per video with credits that never expire.'}`,
       pricingTitle: `Pricing – ${b}`,
       pricingDescription: subs
         ? `Credit packs and monthly or yearly plans for ${k} AI videos. Pack credits never expire, cancel a plan anytime, failed renders are refunded automatically.`
@@ -64,7 +65,7 @@ export function en(s: S) {
       reportDescription: `Report a ${b} video that shows you without consent, involves a minor or infringes your rights. We review every report within ${s.takedownSlaHours} hours.`,
       verifyTitle: `Verify a Video – Made with ${b}?`,
       verifyDescription: `Check whether a video was made with ${b}. Choose the file and we read its AI label in your browser; the file is never uploaded.`,
-      ogImageAlt: `${b}: turn one photo into your own ${k} video`,
+      ogImageAlt: `${b}: turn two images into your own ${k} video`,
       breadcrumbHome: 'Home',
     },
     alt: {
@@ -104,7 +105,7 @@ export function en(s: S) {
       change: 'Change photo',
       photoLeft: 'Left dancer',
       photoRight: 'Right dancer',
-      duoGuidance: 'Two dancers in this video: add one photo per person, left and right as they stand.',
+      duoGuidance: 'Two dancers in this video: add two images per person, left and right as they stand.',
       preparing: 'Preparing photo…',
       uploading: 'Uploading…',
       uploaded: 'Photo ready',
@@ -116,7 +117,7 @@ export function en(s: S) {
       seconds: (n: number) => `${n} s`,
       full: 'full',
       creditsLabel: (n: number) => `${n} credits`,
-      consent: 'This photo is of me, or I have permission from the person in it. They are 18 or older and not a celebrity or public figure.',
+      consent: 'I have rights to the selected images. Any people shown are consenting adults and not public figures.',
       ctaSignUp: `Continue with Google · from ${usd(cheapest.priceCents)}`,
       ctaGenerate: (n: number) => `Generate video · ${n} credits`,
       ctaBuy: 'Get credits to generate',
@@ -181,7 +182,7 @@ export function en(s: S) {
       without: 'Filming it yourself',
       with: `With ${b}`,
       rows: [
-        { without: 'Learn the choreography first', with: 'No dancing needed, one photo is enough' },
+        { without: 'Learn the choreography first', with: 'No dancing needed, two images is enough' },
         { without: 'Find a friend or set up a tripod', with: 'No camera setup' },
         { without: 'Retake until the timing lines up', with: 'Timing follows the original clip' },
         { without: 'Edit and export on your phone', with: 'Download a finished MP4' },
@@ -193,7 +194,7 @@ export function en(s: S) {
       title: `How to make a ${k} AI video in 3 steps`,
       steps: [
         { title: 'Upload one clear photo', body: 'One person, facing the camera, in even light. JPG, PNG or WebP up to 10 MB.' },
-        { title: 'Choose a length', body: 'Take a short hook or the full routine. One credit covers one second of video.' },
+        { title: 'Choose a length', body: 'Take a short hook or the full routine. Each second costs 4 credits at 480P, 8 at 720P or 16 at 1080P.' },
         { title: 'Generate and download', body: 'The render finishes in a few minutes. Download the MP4 without a watermark and post it anywhere.' },
       ],
       cta: 'Start with your photo',
@@ -216,7 +217,7 @@ export function en(s: S) {
         { label: 'Styles', value: s.styles.map((style) => styles[style.id].name).join(', ') },
         { label: 'Video length', value: `${s.durations.map((d) => d.seconds).join(', ')} seconds` },
         { label: 'Output', value: `Vertical ${s.template.aspectRatio} MP4, no watermark` },
-        { label: 'Price', value: `1 credit = 1 second of video; packs from ${usd(cheapest.priceCents)} for ${cheapest.credits} credits` },
+        { label: 'Price', value: `Each second costs 4 credits at 480P, 8 at 720P or 16 at 1080P; packs from ${usd(cheapest.priceCents)} for ${cheapest.credits} credits` },
         { label: 'Credits', value: subs ? 'Pack credits never expire; plan credits expire at the end of each month' : 'Never expire, no subscription' },
         { label: 'Render time', value: 'A few minutes' },
         { label: 'Failed renders', value: 'Credits refunded automatically' },
@@ -251,10 +252,10 @@ export function en(s: S) {
     },
     pricing: {
       eyebrow: 'Pricing',
-      title: subs ? 'Pay as you go, or subscribe' : 'Pay once, use whenever',
+      title: subs ? 'Choose your plan' : 'Pay once, use whenever',
       subtitle: subs
-        ? '1 credit = 1 second of video. Buy a pack that never expires, or subscribe for a fresh allowance every month.'
-        : '1 credit = 1 second of video. No subscription, no expiry.',
+        ? 'Each second costs 4 credits at 480P, 8 at 720P or 16 at 1080P. Buy a pack that never expires, or subscribe for a fresh allowance every month.'
+        : 'Each second costs 4 credits at 480P, 8 at 720P or 16 at 1080P. No subscription, no expiry.',
       popular: 'Recommended',
       // 锚定价（site.packages[].anchorPriceCents）的划线原价和折扣
       was: 'Regular price',
@@ -268,9 +269,9 @@ export function en(s: S) {
       pausedNote: 'We’re finishing setup with our payment partner, so purchases aren’t open yet. Check back soon.',
       credits: (n: number) => `${n} credits`,
       makes: (items: { videos: number; seconds: number }[]) =>
-        `Makes ${items.map((i) => `${i.videos} × ${i.seconds}s`).join(' or ')} ${items.length === 1 && items[0]!.videos === 1 ? 'video' : 'videos'}`,
-      duoNote: (count: number) => `Or ${count} ${count === 1 ? 'duo video' : 'duo videos'}`,
-      bullets: ['Credits never expire', 'All video lengths', 'MP4 download, no watermark', 'Automatic refund on failed renders'],
+        `At 720P, makes ${items.map((i) => `${i.videos} × ${i.seconds}s`).join(' or ')} ${items.length === 1 && items[0]!.videos === 1 ? 'video' : 'videos'}`,
+      duoNote: (count: number) => `At 4s / 720P: ${count} ${count === 1 ? 'duo video' : 'duo videos'}`,
+      bullets: ['Credits never expire', 'All video lengths', 'Downloadable MP4', 'Automatic refund on failed renders'],
       note: 'Prices in USD. Taxes are calculated at checkout by our payment partner.',
       // 价格页底部的教程链接
       guide: `Before you buy: how to get a great ${k} video`,
@@ -280,7 +281,7 @@ export function en(s: S) {
         squad: { name: 'Squad', tagline: 'For creators and teams' },
       } as Record<string, { name: string; tagline: string }>,
       // 订阅套餐（site.plans）
-      plansTitle: 'Optional subscriptions',
+      plansTitle: 'Subscription plans',
       plansBody: 'Need videos every month? Credits are added at the start of every month of your plan and expire when that month ends. Cancel anytime and keep your plan until the period ends.',
       packsTitle: 'One-time credit packs',
       perMonth: '/ month',
@@ -288,7 +289,7 @@ export function en(s: S) {
       monthlyCredits: (n: number) => `${n} credits every month`,
       yearlyMonthly: (price: string) => `${price} / month, billed yearly`,
       subscribe: 'Subscribe',
-      planBullets: ['Credits refresh every month', 'All video lengths', 'MP4 download, no watermark', 'Cancel anytime'],
+      planBullets: ['Credits refresh every month', 'All video lengths', 'Downloadable MP4', 'Cancel anytime'],
       plans: {
         monthly: { name: 'Monthly', tagline: 'Flexible, cancel anytime' },
         yearly: { name: 'Yearly', tagline: 'Best value for regular creators' },
@@ -302,7 +303,7 @@ export function en(s: S) {
       items: [
         {
           q: `What is ${b}?`,
-          a: `${b} is an online tool that recreates the ${k} video with you as the performer, using just one photo.`,
+          a: `${b} is an online tool that recreates the ${k} video with you as the performer, using two images.`,
           guide: { article: 'trend', label: `Where the ${k} clip came from` },
         },
         {
@@ -310,12 +311,12 @@ export function en(s: S) {
           a: 'A recent photo of one person facing the camera, with even light and the head and shoulders in frame. Group shots, sunglasses and strong filters lower the quality.',
           guide: { article: 'howTo', label: `Photo tips for a better ${k} AI video` },
         },
-        { q: 'How long does a render take?', a: 'Most videos finish in 2–8 minutes depending on length and queue. You can close the page; finished videos wait in My videos.' },
+        { q: 'How long does a render take?', a: 'Render time depends on the length and queue. You can close the page; finished videos wait in My videos.' },
         {
           q: 'How do credits work?',
           a: subs
-            ? 'Each second of video costs one credit. Credits from packs never expire; subscription credits are added every month and expire at the end of that month. Renders use the credits that expire soonest first, and credits are refunded automatically if a render fails.'
-            : 'Each second of video costs one credit. Credits are bought in packs, never expire and are refunded automatically if a render fails.',
+            ? 'Each second costs 4 credits at 480P, 8 at 720P or 16 at 1080P. Credits from packs never expire; subscription credits are added every month and expire at the end of that month. Renders use the credits that expire soonest first, and credits are refunded automatically if a render fails.'
+            : 'Each second costs 4 credits at 480P, 8 at 720P or 16 at 1080P. Credits are bought in packs, never expire and are refunded automatically if a render fails.',
         },
         ...(subs
           ? [{ q: 'How do I cancel my subscription?', a: 'Open My account → Billing and choose Cancel renewal. You won’t be charged again, and your plan and credits stay available until the end of the current period.' }]
@@ -325,7 +326,7 @@ export function en(s: S) {
       ] as FaqItem[],
     },
     finalCta: {
-      title: `Your ${k} moment is one photo away`,
+      title: `Your ${k} moment is two images away`,
       body: 'Upload a selfie, pick a length and watch yourself take the lead.',
       cta: 'Create my video',
     },
@@ -563,7 +564,7 @@ export function en(s: S) {
     share: {
       title: `An AI video made with ${b}`,
       goneTitle: `Video unavailable – ${b}`,
-      description: `Watch this AI-generated ${k} video, then turn one photo into your own.`,
+      description: `Watch this AI-generated ${k} video, then turn two images into your own.`,
       heading: `Made with ${b}`,
       body: `This ${k} video was generated by AI from a single photo. Upload yours to make your own.`,
       bodyDuo: `This ${k} duo video was generated by AI from two photos. Upload yours to make your own.`,
@@ -600,7 +601,7 @@ export function en(s: S) {
       title: `${k} guides`,
       metaTitle: `${k} AI Video Guides – ${b}`,
       description: `Guides to the ${k} trend and to making your own ${k} AI video: where it came from, which photos work best and step-by-step tips.`,
-      intro: `Background on the ${k} trend and practical tips for turning one photo into a ${k} AI video.`,
+      intro: `Background on the ${k} trend and practical tips for turning two images into a ${k} AI video.`,
       related: 'Related guides',
       styleDemo: `See the ${k} routine in action`,
       faqTitle: 'FAQ',
@@ -622,6 +623,7 @@ export function en(s: S) {
       photo_bad_ratio: `That photo is too narrow or too wide for the video model. Please pick one whose long side is at most ${s.upload.maxRatio}× its short side, like a normal portrait or selfie (crop long screenshots first).`,
       length_required: 'Your browser sent the file in a way we can’t accept. Please try again in another browser.',
       unsupported_file_type: 'Please upload a JPG, PNG or WebP image.',
+      wan_image_unavailable: 'We could not retrieve both images over HTTPS. No generation was submitted or credits spent. Please retry.',
       invalid_upload: 'Please upload the photo again.',
       invalid_style: 'That dance style isn’t available. Please pick another one.',
       queue_unavailable: 'Our render queue is busy. Your credits were returned; please try again.',
@@ -718,7 +720,7 @@ export function en(s: S) {
           {
             h: 'Credits and payments',
             p: [
-              'Credit packs are one-time purchases. Credits have no cash value, and credits from packs do not expire while the service is operating. Payments are processed by our merchant-of-record partner, whose terms also apply.',
+              'Credit packs are one-time purchases. Credits have no cash value, and credits from packs do not expire while the service is operating. Payments are processed by our payment provider, whose terms also apply.',
               subs
                 ? 'Subscriptions renew automatically at the end of each billing period (monthly or yearly) at the price you subscribed at, until you cancel. You can cancel at any time under Billing in your account; cancellation takes effect at the end of the current period and you keep your plan until then. Subscription credits are added once a month (yearly plans receive them month by month), expire at the end of that month and do not roll over.'
                 : '',
@@ -751,36 +753,23 @@ export function en(s: S) {
     },
     articles: {
       trend: {
-        title: `What is the ${k} trend?`,
-        description: `Where the ${k} clip came from, why it spread and how to join in with an AI version of yourself.`,
-        intro: `The ${k} clip is a short vertical dance video that turned into a template: people re-create the same routine, beat for beat, and post their own version.`,
+        title: 'Inside the Hotel Lobby duet', description: 'A two-person performance in an orange studio.',
+        intro: 'One microphone hangs between two performers. Both stay in the frame as they trade lines.',
         sections: [
-          { h: 'Why it caught on', p: ['The routine is short, the timing is easy to recognise and the camera work is simple enough that the performer is always the focus. That makes every new version feel like a fresh take on the same joke.'] },
-          { h: 'How people join in', p: ['Some learn the steps and film themselves. Others use AI to place themselves in the original clip, which keeps the exact timing and camera moves without filming anything.'] },
-          { h: 'Do it with AI', p: [`With ${b} you upload one photo and receive a vertical video in which you perform the routine. Choose a short hook or the full length and share it straight away.`] },
+          {h:'Opening positions',p:['The first photo takes the opening left role and the second takes the right. Each keeps that role through turns and changes of position.']},
+          {h:'The soundtrack',p:['The model renders a silent video. Only a separately licensed soundtrack can be added during export.']}
         ],
       },
       howTo: {
-        title: `How to make a ${k} AI video`,
-        description: `A step-by-step guide to making your own ${k} video from a single photo.`,
-        intro: `You can create your own ${k} video in about five minutes. Here is the full process and a few tips for the best result.`,
+        title: 'How to make a Hotel Lobby duet', description: 'Pick two subjects, choose a length and export a duet.',
+        intro: 'Use a separate, clear image for each performer.',
         sections: [
-          { h: '1. Pick the right photo', p: ['Choose a recent, sharp photo of one person looking at the camera. Even daylight works best. Avoid sunglasses, hats that cover the face and beauty filters.'] },
-          {
-            h: '2. Upload and choose a length',
-            p: ['Sign in, drop the photo into the generator and pick a length. Shorter clips render faster and cost fewer credits; the full version follows the complete routine.'],
-            table: { head: ['Length', 'Credits'], rows: s.durations.map((d) => [`${d.seconds} seconds`, String(d.credits)]) },
-          },
-          { h: '3. Confirm consent and generate', p: ['Tick the consent box to confirm the photo is yours or that you have permission, then start the render. You can leave the page while it works.'] },
-          { h: '4. Download and share', p: ['When the video is ready, download the MP4 from the generator or from My videos and post it wherever you like.'] },
-        ],
-        faq: [
-          { q: `How long does a ${k} AI video take to make?`, a: `Most videos finish in 2–8 minutes depending on length and queue. You can close the page while it renders; finished videos wait in My videos.` },
-          { q: 'How many credits does a video cost?', a: `Each second of video costs one credit, so ${s.durations.map((d) => `${d.seconds} seconds is ${d.credits} credits`).join(', ')}. Credits are refunded automatically if a render fails.` },
-          { q: 'Which photo gives the best result?', a: 'A recent, sharp photo of one person facing the camera in even light. Avoid sunglasses, hats that cover the face and beauty filters.' },
+          {h:'Cast the scene',p:['Choose images that show the whole subject and any clothing you want to keep. Use only images you have permission to animate. Swap the two slots to change who opens on each side.']},
+          {h:'Pick your take',p:['A 4-second test at 480P uses 16 credits. A 15-second take at 720P uses 120. Check your balance and confirm consent before generating.']},
+          {h:'Save your clip',p:['Keep working while the video renders. Open My videos to preview or download the finished MP4.']}
         ],
       },
-    } satisfies Record<ArticleKey, ArticleContent>,
+    } as Record<ArticleKey, ArticleContent>,
   }
 }
 

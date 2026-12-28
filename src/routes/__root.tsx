@@ -1,3 +1,4 @@
+import '@fontsource-variable/dm-sans/index.css'
 /// <reference types="vite/client" />
 import { HeadContent, Outlet, Scripts, createRootRoute, useRouterState, type ErrorComponentProps } from '@tanstack/react-router'
 import { getGlobalStartContext } from '@tanstack/react-start'

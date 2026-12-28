@@ -1,4 +1,4 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router'
+import { useRouterState, Outlet, createFileRoute } from '@tanstack/react-router'
 import { Footer, SupportButton } from '#/components/Footer'
 import { Nav } from '#/components/Nav'
 import { SiteNotice } from '#/components/SiteNotice'
@@ -14,6 +14,8 @@ export const Route = createFileRoute('/{-$locale}')({
 })
 
 function LocaleLayout() {
+  const path = useRouterState({select:s=>s.location.pathname})
+  if (path === '/') return <><SiteNotice/><Outlet/></>
   return (
     <>
       <SiteNotice />

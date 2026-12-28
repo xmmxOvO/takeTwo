@@ -15,9 +15,9 @@ export const LOCALE_META: Record<Locale, { tag: string; ogLocale: string; name: 
 }
 
 export const site = {
-  keyword: 'Neon Shuffle',
-  brandName: 'Neon Shuffle AI',
-  logoMark: 'NS',
+  keyword: 'Hotel Lobby',
+  brandName: 'TakeTwo',
+  logoMark: 'TT',
   // 可选：站点自定义图形 Logo（如 '/logo.svg'）和 iOS 桌面图标（如 '/apple-touch-icon.png'）；留空时退回字母块 logoMark
   logoImage: null as string | null,
   appleTouchIcon: null as string | null,
@@ -41,15 +41,37 @@ export const site = {
   styles: [
     {
       // 写入 generations.template_id，发布后不要改
-      id: 'neon-shuffle-v1',
+      id: 'lobby-v1',
       // 双人风格（可选三项，都不写 = 单人照、用 VIDEO_PROVIDER、用全站 durations）：
-      //   photos: 2        要两张照片，第 1 张 = 源视频里站左边的人，第 2 张 = 右边的人。需要支持多图的服务商，目前只有 nanoapi，所以必须同时写 provider: 'nanoapi'
-      //   provider: '...'  这个风格固定走某个服务商（'fal' | 'yir' | 'nanoapi'），覆盖 VIDEO_PROVIDER；用到的服务商密钥也要配齐（config-health 会检查）
+      //   photos: 2        要两张照片，第 1 张 = 源视频里站左边的人，第 2 张 = 右边的人。这里使用支持多图的 lyrouter
+      //   provider: '...'  这个风格固定走某个服务商（'fal' | 'yir' | 'nanoapi' | 'lyrouter'），覆盖 VIDEO_PROVIDER；用到的服务商密钥也要配齐（config-health 会检查）
       //   durations: [...] 这个风格自己的时长档位，替换全站 durations，格式同 durations（{ id, seconds, credits, isFull? }）。
       //                    id 写入 generations.duration_id，全站（含 durations 和所有风格）不能重复，发布后不要改
       // 下面的 sources 和 music 的键 = 这个风格实际用的时长档位 id（有 durations 时是它自己的 id）
       // 键 = durations[].id，每个档位都要有
-      sources: { short: 'neon-shuffle-v1-6s.mp4', medium: 'neon-shuffle-v1-12s.mp4', full: 'neon-shuffle-v1-18s.mp4' },
+      photos: 2, provider: 'lyrouter', sources: { short: 'lobby-4.mp4', full: 'lobby-15.mp4' },
+      // 这种风格的 prompt，覆盖 video.yir.prompt 和 video.nanoapi.prompt；null = 用默认
+      prompt: null as string | null,
+      // yir 两步走（可选）：先用图片模型把照片里的人合成进源视频首帧，再拿合成图做动作参考，成片保留源视频的场景。
+      // null = 单步，直接用用户照片做参考，背景会变成照片的背景。图片模型等共用参数在 video.yir.sceneImage
+      scene: null as StyleScene | null,
+      // 背景音乐（可选）：键 = durations[].id，值 = seed/templates/ 里的 .m4a（AAC）文件名，和源视频一样上传到 R2 的 templates/。
+      // 每个档位一段，时长等于档位且结尾自带淡出；设了就替换成片原有的音轨（成片存进 R2 后在服务端混流，视频不重编码）。
+      // null = 成片保持服务商原样。键是否覆盖所有档位由 tests/unit/styles.test.ts 核对（类型上不能引用 durations，会循环）。音乐必须拥有商用授权（例如自己生成、条款允许商用的 AI 音乐），不能用别人的歌。
+      music: null as Readonly<Record<string, string>> | null,
+      // 首页展示素材（public/demo/）。换成真实素材时必须拥有授权，credit 写原作者，例如 '@handle · TikTok'。
+      examples: {
+        original: { video: '/demo/original.mp4', poster: '/demo/original.jpg', credit: 'Demo clip · original' },
+        aiVersions: [
+          { video: '/demo/ai1.mp4', poster: '/demo/ai1.jpg', credit: 'Demo clip · AI render' },
+          { video: '/demo/ai2.mp4', poster: '/demo/ai2.jpg', credit: 'Demo clip · AI render' },
+        ],
+        madeWith: { photo: '/demo/sample-photo.jpg', video: '/demo/madeWith.mp4', poster: '/demo/madeWith.jpg' },
+      },
+    },
+    {
+      id: 'solo-v1',
+      photos: 1, provider: 'lyrouter', sources: { short: 'solo-4.mp4', full: 'solo-15.mp4' },
       // 这种风格的 prompt，覆盖 video.yir.prompt 和 video.nanoapi.prompt；null = 用默认
       prompt: null as string | null,
       // yir 两步走（可选）：先用图片模型把照片里的人合成进源视频首帧，再拿合成图做动作参考，成片保留源视频的场景。
@@ -126,9 +148,8 @@ export const site = {
   },
 
   durations: [
-    { id: 'short', seconds: 6, credits: 6 },
-    { id: 'medium', seconds: 12, credits: 12 },
-    { id: 'full', seconds: 18, credits: 18, isFull: true },
+    { id: 'short', seconds: 4, credits: 32 },
+    { id: 'full', seconds: 15, credits: 120, isFull: true },
   ],
   // 首次进入或首次切到多档风格时的默认时长 ID；null = 选中最后一档（最长）。
   // 不在某风格自身时长列表里时（如双人固定时长）自动退回该风格的最后一档
@@ -138,9 +159,9 @@ export const site = {
   // 可选 anchorPriceCents：划线原价，价格卡显示原价和“Save X%”。只能填这个套餐真实卖过的价格
   // （欧盟要求以降价前 30 天内的最低价为准），不能编一个从没卖过的高价；没有就不填
   packages: [
-    { id: 'starter', credits: 20, priceCents: 990, currency: 'USD' },
-    { id: 'party', credits: 60, priceCents: 1990, currency: 'USD', highlight: true },
-    { id: 'squad', credits: 100, priceCents: 2990, currency: 'USD' },
+    { id: 'starter', credits: 120, priceCents: 990, currency: 'USD' },
+    { id: 'party', credits: 360, priceCents: 1990, currency: 'USD', highlight: true },
+    { id: 'squad', credits: 720, priceCents: 2990, currency: 'USD' },
   ],
 
   // 订阅：按月或按年自动续费，每月发 credits 积分，当期结束时作废（不累积）；年付一次收一年的钱，积分按月发放。
@@ -150,11 +171,11 @@ export const site = {
   // 使用手册见 docs/subscriptions.md
   subscriptionsEnabled: true as boolean,
   plans: [
-    { id: 'monthly', interval: 'month', credits: 60, priceCents: 1490, currency: 'USD' },
-    { id: 'yearly', interval: 'year', credits: 60, priceCents: 14900, currency: 'USD', highlight: true },
+    { id: 'monthly', interval: 'month', credits: 600, priceCents: 1490, currency: 'USD' },
+    { id: 'yearly', interval: 'year', credits: 600, priceCents: 14900, currency: 'USD', highlight: true },
   ] as readonly SubscriptionPlan[],
 
-  signupBonusCredits: 0,
+  signupBonusCredits: 120,
   // 注册赠送积分的有效期（天），0 = 永不过期
   signupBonusValidDays: 0 as number,
 
@@ -216,8 +237,8 @@ export const site = {
   // 文章正文的 faq 可选（content 的 articles[key].faq）：有就在正文后渲染折叠问答并输出 FAQPage 结构化数据
   // 段落的 table 可选（sections[i].table，{ head, rows }）：渲染在该段文字之后，第一列作行标题，适合对比表和规格表；窄屏横向滚动
   articles: [
-    { key: 'trend', slug: 'neon-shuffle-ai-trend', publishedAt: '2026-10-20', updatedAt: '2026-10-20', cover: '/guides/neon-shuffle-ai-trend.jpg' },
-    { key: 'howTo', slug: 'how-to-make-neon-shuffle-ai-video', publishedAt: '2026-10-20', updatedAt: '2026-10-20', style: 'neon-shuffle-v1', landing: true },
+    { key: 'trend', slug: 'hotel-lobby-duet', publishedAt: '2026-10-20', updatedAt: '2026-10-20' },
+    { key: 'howTo', slug: 'how-to-make-a-hotel-lobby-duet', publishedAt: '2026-10-20', updatedAt: '2026-10-20', style: 'lobby-v1', landing: false },
   ],
 
   seo: {
@@ -300,7 +321,7 @@ export interface StyleDuration {
 export interface Style {
   id: string
   photos?: 1 | 2 // 需要几张照片，默认 1；第 1 张 = 源视频左边的人，第 2 张 = 右边的人
-  provider?: 'fal' | 'yir' | 'nanoapi' // 固定走某个视频服务商；不写 = 用 VIDEO_PROVIDER
+  provider?: 'lyrouter' | 'fal' | 'yir' | 'nanoapi' // 固定走某个视频服务商；不写 = 用 VIDEO_PROVIDER
   durations?: readonly StyleDuration[] // 这个风格自己的时长档位，替换 site.durations；id 全站唯一
   sources: Readonly<Record<string, string>> // 键 = 该风格的时长档位 id（styleDurations），值 = seed/templates/ 里的文件名
   prompt: string | null

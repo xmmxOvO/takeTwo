@@ -79,9 +79,9 @@ describe('site.styles', () => {
     }
   })
 
-  it('双人风格（photos = 2）必须固定走支持多图的 nanoapi', () => {
+  it('双人风格（photos = 2）必须固定走支持多图的 lyrouter', () => {
     for (const style of STYLES) {
-      if (stylePhotoCount(style) === 2) expect(style.provider, `${style.id} 需要 provider: 'nanoapi'`).toBe('nanoapi')
+      if (stylePhotoCount(style) === 2) expect(style.provider, `${style.id} 需要 provider: 'lyrouter'`).toBe('lyrouter')
     }
   })
 
