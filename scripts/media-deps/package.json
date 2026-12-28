@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "tunnelmole": "^2.4.4"
+  },
+  "overrides": {
+    "toml": "5.0.1"
   }
 }
