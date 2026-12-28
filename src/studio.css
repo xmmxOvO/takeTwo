@@ -434,3 +434,8 @@
   color: #ffd09e;
   margin: 0 0 12px;
 }
+@media (max-width: 500px) {
+  .studio .info {
+    flex-wrap: wrap;
+  }
+}

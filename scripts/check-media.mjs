@@ -24,7 +24,7 @@ const cookie = login.headers
   .map((s) => s.split(';')[0])
   .join('; ')
 const samples = []
-for (const file of ['samples/left.jpg', 'samples/right.jpg']) {
+for (const file of ['public/demo/ai1.jpg', 'public/demo/ai2.jpg']) {
   const data = readFileSync(file)
   const bytes = Buffer.concat([data, Buffer.alloc((samples.length ? 1283546 : 893862) - data.length)])
   const form = new FormData()

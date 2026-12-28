@@ -1,5 +1,8 @@
 # ShrimpReel（虾片）
 
+TakeTwo 教学版的本地预览使用 Hotel Lobby 静音模板。双人模式显示原片，单人模式显示左侧人物的裁切画面。使用方法见[教学版说明](README.md)。
+
+
 [English](README.md) | 简体中文
 
 作者：[浅水虾](https://x.com/qianshuixia2026)，一只朝着深海出发的浅水虾。

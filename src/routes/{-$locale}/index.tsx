@@ -49,8 +49,8 @@ function Player({ seconds, solo }: { seconds: number; solo: boolean }) {
     <div className="screen">
       <video
         ref={ref}
-        src={"/media/templates/" + clip + "-" + seconds + ".mp4"}
-        poster={"/" + clip + ".jpg"}
+        src={"/media/templates/" + clip + "-" + seconds + ".mp4?v=takeTwo2"}
+        poster={"/" + clip + ".jpg?v=takeTwo2"}
         muted
         playsInline
         preload="metadata"
@@ -415,7 +415,7 @@ function Studio() {
                 </div>
               ))}
             </div>
-            {files[0] && files[1] && (
+            {files[0] && (solo || files[1]) && (
               <label className="permission">
                 <input
                   type="checkbox"

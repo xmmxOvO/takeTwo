@@ -2,7 +2,7 @@
 
 这是我第一次做网站，不手动安装环境也不写代码，请你按以下要求直接动手并持续推进。模板里已经实现的功能直接复用并验证，不要推倒重造；遇到卡住的情况主动排查修复；需要我人工介入或授权时，一次只问我一件事，等我确认后直接在原对话继续推进，不要让我重复发指令，也不要让我再复制任何新的 Prompt。没有实际测过的部分，绝不要声称已完成。
 
-请先使用 https://github.com/xmmxOvO/shrimpreel 模板建站（该项目基于浅水虾，请保留 MIT 协议和原作者署名），如果环境没有 Git 就请自行下载 https://github.com/xmmxOvO/shrimpreel/archive/refs/heads/main.zip ，解压后定位到 package.json 所在目录；本机已有该仓库就直接复用，其他已有项目切勿覆盖，请新建独立目录。请自动准备隔离的 Node 24 与 npm，以及不含真实密钥的隔离 mock 环境，依次执行 npm ci 和 npm run setup，启动并保持 npm run dev 在本机 3000 端口运行；再另起进程执行 npm run verify:local，直到出现 Local mock verification passed，遇错自动修复。完成后帮我打开私密本地预览和 samples 样图，确认模拟模式返回的是静音机器人。全程不要读出我的密钥、不要覆盖已有配置，也不要将开发环境公开。
+请先使用 https://github.com/xmmxOvO/takeTwo 模板建站（该项目基于浅水虾，请保留 MIT 协议和原作者署名），如果环境没有 Git 就请自行下载 https://github.com/xmmxOvO/takeTwo/archive/refs/heads/main.zip ，解压后定位到 package.json 所在目录；本机已有该仓库就直接复用，其他已有项目切勿覆盖，请新建独立目录。请自动准备隔离的 Node 24 与 npm，以及不含真实密钥的隔离 mock 环境，依次执行 npm ci 和 npm run setup，启动并保持 npm run dev 在本机 3000 端口运行；再另起进程执行 npm run verify:local，直到出现 Local mock verification passed，遇错自动修复。完成后帮我打开私密本地预览和 samples 样图，确认首页保留原生 Hotel Lobby 预览且演示模式不换人，所有演示视频静音，双图 4 秒和 15 秒均返回对应的 Hotel Lobby 原版静音模板，单人返回原版左侧人物的裁切片段。全程不要读出我的密钥、不要覆盖已有配置，也不要将开发环境公开。
 
 如需上线，请沿用模板已有的 Cloudflare 部署流程：先准备部署并执行 npm run doctor -- --offline 预检，再逐项向我说明并引导开通账号和官方授权；如果暂缺某个 API，先继续下一步稍后再补。上线前逐项核查 D1、R2、KV、Queues 绑定、域名 HTTPS、正式登录审核、密钥、支付测试配置、数据库迁移与样片。凡涉及外部资源变动、费用或正式发布，都必须先说明目标与风险，取得我逐项明确同意后才执行，不得绕过任何检查；只有生产配置齐备且我明确同意上线后，才执行 npm run deploy、核验 HTTPS 并回报线上链接。我也可能只做本地验证，绝不能以未授权部署为由中断本地流程。
 
